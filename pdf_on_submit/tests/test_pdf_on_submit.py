@@ -8,7 +8,7 @@ from types import ModuleType
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests.utils import FrappeTestCase
+from frappe.tests import IntegrationTestCase
 from pypdf import PdfWriter
 
 from pdf_on_submit.attach_pdf import attach_einvoice_xml, get_pdf_data, save_and_attach
@@ -17,7 +17,7 @@ from pdf_on_submit.utils import extend_boot_info, get_print_details
 TEST_DOCTYPE = "Test Submittable DocType"
 
 
-class TestPDFOnSubmit(FrappeTestCase):
+class TestPDFOnSubmit(IntegrationTestCase):
 	def setUp(self) -> None:
 		create_submittable_doctype(TEST_DOCTYPE)
 
@@ -102,7 +102,7 @@ def blank_pdf(width=72) -> bytes:
 	return buffer.getvalue()
 
 
-class TestAttachToField(FrappeTestCase):
+class TestAttachToField(IntegrationTestCase):
 	def setUp(self) -> None:
 		create_submittable_doctype(TEST_DOCTYPE)
 		self.settings = frappe.get_single("PDF on Submit Settings")
@@ -177,7 +177,7 @@ class TestAttachToField(FrappeTestCase):
 		self.assertEqual(frappe.get_doc("File", files_in_field[0].name).get_content(), first_pdf)
 
 
-class TestSaveAndAttach(FrappeTestCase):
+class TestSaveAndAttach(IntegrationTestCase):
 	def test_locks_document_before_saving_file(self):
 		def check_lock():
 			with self.secondary_connection():
@@ -191,7 +191,7 @@ class TestSaveAndAttach(FrappeTestCase):
 			save.assert_called_once()
 
 
-class TestGetPrintDetails(FrappeTestCase):
+class TestGetPrintDetails(IntegrationTestCase):
 	def setUp(self) -> None:
 		create_submittable_doctype(TEST_DOCTYPE)
 		self.settings = frappe.get_single("PDF on Submit Settings")
@@ -259,7 +259,7 @@ class TestGetPrintDetails(FrappeTestCase):
 		self.assertEqual([r["print_format"] for r in results], ["Format A", "Format B"])
 
 
-class TestExtendBootInfo(FrappeTestCase):
+class TestExtendBootInfo(IntegrationTestCase):
 	def setUp(self) -> None:
 		create_submittable_doctype(TEST_DOCTYPE)
 		self.settings = frappe.get_single("PDF on Submit Settings")
@@ -300,7 +300,7 @@ class TestExtendBootInfo(FrappeTestCase):
 		self.assertEqual(bootinfo.pdf_on_submit.enabled_doctypes, [TEST_DOCTYPE])
 
 
-class TestGetPDFData(FrappeTestCase):
+class TestGetPDFData(IntegrationTestCase):
 	def test_renders_with_the_print_format_pdf_generator(self):
 		# frappe.get_print(as_pdf=True) picks the generator configured on the print
 		# format (for example Chrome); frappe.utils.pdf.get_pdf always uses wkhtmltopdf.
@@ -321,7 +321,7 @@ EINVOICE_MODULE = "eu_einvoice.european_e_invoice.einvoice"
 SALES_INVOICE_MODULE = "eu_einvoice.european_e_invoice.custom.sales_invoice"
 
 
-class TestAttachEInvoiceXML(FrappeTestCase):
+class TestAttachEInvoiceXML(IntegrationTestCase):
 	def test_passes_the_doctype_to_eu_einvoice(self):
 		einvoice = MagicMock()
 		einvoice.attach_xml_to_pdf.return_value = b"%PDF with XML"
