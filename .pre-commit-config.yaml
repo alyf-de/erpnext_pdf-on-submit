@@ -1,4 +1,5 @@
-exclude: "node_modules|.git"
+# Keep Git message paths such as .git/MERGE_MSG available to commitlint.
+exclude: 'node_modules|\.git(?!/)'
 default_stages: [pre-commit]
 default_install_hook_types: [pre-commit, commit-msg]
 fail_fast: false
@@ -33,12 +34,17 @@ repos:
       - id: prettier
         types_or: [javascript, vue, scss]
 
-  - repo: https://github.com/alessandrojcm/commitlint-pre-commit-hook
-    rev: v9.24.0
+  - repo: local
     hooks:
       - id: commitlint
+        name: commitlint
+        language: node
+        language_version: "24.24.0"
+        entry: commitlint --edit
         stages: [commit-msg]
-        additional_dependencies: ["@commitlint/config-conventional"]
+        additional_dependencies:
+          - "@commitlint/cli@21.3.0"
+          - "@commitlint/config-conventional@21.3.0"
 
 ci:
   autoupdate_schedule: weekly
